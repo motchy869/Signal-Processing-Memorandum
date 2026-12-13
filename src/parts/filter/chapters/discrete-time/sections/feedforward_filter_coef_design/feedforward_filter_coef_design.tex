@@ -107,31 +107,48 @@
                 重みが一様である場合(\cref{誤差の重みが一様である場合})の導出と同じ要領で$A\in\realNumbers^{N\times N},\bm{v}\in\realNumbers^N$であることが容易に示せて$\vhOpt=A^{-1}\bm{v}\in\realNumbers^N$である。
             \end{proof}
     \subsection{Remezのアルゴリズムを使う方法}
-        実数係数の場合に於いてRemezのアルゴリズムが使えることはよく知られている。
-        ここでは，複素係数の場合に於いて係数の実部と虚部に独立にRemezのアルゴリズムを適用して係数を得る方法を記す。
-        \begin{shadebox}
-            フィルタの周波数特性（係数列のDTFT）の理想の形を$\Hideal:\realNumbers\to\complexNumbers$とする。
-            但し$\Hideal$の引数はサンプル周波数について正規化された角周波数である（$\pi/2$がNyquist周波数に対応する）。
-            $\HidealS,\HidealA$をそれぞれ$\Hideal$のHermite対称成分、反Hermite対称成分とする。
-            $\HidealS,-i\HidealA$に対してそれぞれRemezのアルゴリズムで最適な実数係数を求めて$\hrOpt,\hiOpt:\integers\to\realNumbers$とする。
-            $\hrOpt,\hiOpt$をそれぞれ実部，虚部とする係数が所望の周波数特性を近似する。
-        \end{shadebox}
-        \begin{proof}
-            $h:\integers\to\complexNumbers$を任意の複素フィルタ係数とする。
-            $\hr,\hi$をそれぞれ$h$の実部，虚部とする。
-            係数の個数を$\Ntp$とする$\parens{h(m)=0\;(m>\Ntp)}$。
-            $h,\hr,\hi$のDTFTを$H,\Hr,\Hi$とする。
-            但し$H,\Hr,\Hi$の引数はサンプル周波数について正規化された角周波数である。
-            $H$のHermite対称成分、反Hermite対称成分をそれぞれ$\Hs,\Ha$とする（分解は一意である(\cite{数学備忘録} \ref{1:decomp_into_Hermite_sym_and_anti_Hermite_sym_fxns})）。
-            \par
-            次式が成り立つ。
-            \begin{gather*}
-                H(\Omega) = \sum_{m=0}^{\Ntp-1}h(m)\exp(-i\Omega m) = \sum_{m=0}^{\Ntp-1}\hr(m)\exp(-i\Omega m) + i\sum_{m=0}^{\Ntp-1}\hi(m)\exp(-i\Omega m) \\
-                \therefore\Hs(\Omega) + \Ha(\Omega) = \Hr(\Omega) + i\Hi(\Omega)
-            \end{gather*}
-            任意の関数のHermite対称成分，反Hermite対称成分への分解は一意である(\cite{数学備忘録} \ref{1:decomp_into_Hermite_sym_and_anti_Hermite_sym_fxns})から，$\Hr(\Omega) = \Hs(\Omega),\Hi(\Omega) = -i\Ha(\Omega)$である。
-            よって，$\Hr(\Omega)\approx\HidealS,\Hi(\Omega)\approx -i\HidealA$となるようにRemezのアルゴリズムで$\hr,\hi$を求めればよい。
-        \end{proof}
+        \subsubsection{実数係数の場合}
+            容易に示せる通り，係数が実数であることと周波数特性がHermite対称であることは同値である。
+            位相特性は線形とは限らないことに留意すべし。
+            係数の個数を$N_\mathrm{tap}$，近似したい周波数特性を$H_\mathrm{id}:\realNumbers\to\complexNumbers$（id: idealの意），求める係数を$h:\integers\to\realNumbers$とする。
+            $h$は次の手順で求まる。
+            \begin{enumerate}
+                \item $H_\mathrm{id}$を実部$H_\mathrm{id,r}$と虚部$H_\mathrm{id,i}$に分解する。前者は偶関数，後者は奇関数である。
+                \item $H_\mathrm{id,r}$ を近似する偶対称実係数$h_\mathrm{r}$をRemezのアルゴリズムで求める
+                \item $iH_\mathrm{id,i}$を近似する奇対称実係数$h_\mathrm{i}$をRemezのアルゴリズムで求める。ソルバのオプションで係数に奇対称制約を加える。奇対称な実係数のDTFTは実部が0の奇関数になることに留意すべし。
+                \item $h:=h_\mathrm{r}+h_\mathrm{i}$とする。そのDTFTを$H_\mathrm{act}$とすると$H_\mathrm{act}\approx H_\mathrm{id,r}+iH_\mathrm{id,i}$が成り立つ（act: actualの意）。
+            \end{enumerate}
+            計算例を記したJuliaのJupyter Notebookが下記のファイル名で保存されている。
+            Gitリポジトリ内でファイル名検索すれば発見できるであろう。
+            \begin{itemize}
+                \item \href{\currfiledir/real_coeff_design_by_Remez_Algorithm.ipynb}{\robustEscapeUnderscore{real_coeff_design_by_Remez_Algorithm.ipynb}}
+            \end{itemize}
+        \subsubsection{複素係数の場合}
+            実数係数の場合に於いてRemezのアルゴリズムが使えることはよく知られている。
+            ここでは，複素係数の場合に於いて係数の実部と虚部に独立にRemezのアルゴリズムを適用して係数を得る方法を記す。
+            \begin{shadebox}
+                フィルタの周波数特性（係数列のDTFT）の理想の形を$\Hideal:\realNumbers\to\complexNumbers$とする。
+                但し$\Hideal$の引数はサンプル周波数について正規化された角周波数である（$\pi/2$がNyquist周波数に対応する）。
+                $\HidealS,\HidealA$をそれぞれ$\Hideal$のHermite対称成分、反Hermite対称成分とする。
+                $\HidealS,-i\HidealA$に対してそれぞれRemezのアルゴリズムで最適な実数係数を求めて$\hrOpt,\hiOpt:\integers\to\realNumbers$とする。
+                $\hrOpt,\hiOpt$をそれぞれ実部，虚部とする係数が所望の周波数特性を近似する。
+            \end{shadebox}
+            \begin{proof}
+                $h:\integers\to\complexNumbers$を任意の複素フィルタ係数とする。
+                $\hr,\hi$をそれぞれ$h$の実部，虚部とする。
+                係数の個数を$\Ntp$とする$\parens{h(m)=0\;(m>\Ntp)}$。
+                $h,\hr,\hi$のDTFTを$H,\Hr,\Hi$とする。
+                但し$H,\Hr,\Hi$の引数はサンプル周波数について正規化された角周波数である。
+                $H$のHermite対称成分、反Hermite対称成分をそれぞれ$\Hs,\Ha$とする（分解は一意である(\cite{数学備忘録} \ref{1:decomp_into_Hermite_sym_and_anti_Hermite_sym_fxns})）。
+                \par
+                次式が成り立つ。
+                \begin{gather*}
+                    H(\Omega) = \sum_{m=0}^{\Ntp-1}h(m)\exp(-i\Omega m) = \sum_{m=0}^{\Ntp-1}\hr(m)\exp(-i\Omega m) + i\sum_{m=0}^{\Ntp-1}\hi(m)\exp(-i\Omega m) \\
+                    \therefore\Hs(\Omega) + \Ha(\Omega) = \Hr(\Omega) + i\Hi(\Omega)
+                \end{gather*}
+                任意の関数のHermite対称成分，反Hermite対称成分への分解は一意である(\cite{数学備忘録} \ref{1:decomp_into_Hermite_sym_and_anti_Hermite_sym_fxns})から，$\Hr(\Omega) = \Hs(\Omega),\Hi(\Omega) = -i\Ha(\Omega)$である。
+                よって，$\Hr(\Omega)\approx\HidealS,\Hi(\Omega)\approx -i\HidealA$となるようにRemezのアルゴリズムで$\hr,\hi$を求めればよい。
+            \end{proof}
     % \subsection{DTFT の誤差の実部と虚部の∞ノルム最小化} % 無用と化した。「Remez のアルゴリズムを使う方法」に劣る
     %     \newcommand*{\Ntp}{N_{\mathrm{tp}}}
     %     \newcommand*{\Hid}{H_{\mathrm{id}}}
